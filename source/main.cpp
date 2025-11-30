@@ -12,8 +12,12 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <queue>
+#include <set>
 
 constexpr std::size_t BOARD_SIZE = 8;
+
+
 
 struct Pos {
   int x;
@@ -43,6 +47,7 @@ class Room {
   Solution m_solution;
   Pos m_target;
   Pos m_initial;
+  std::set<Pos> visited;
 
 public:
   Room(Pos p_target, Pos p_initial, Grid p_grid)
@@ -76,6 +81,69 @@ public:
     }
 
     return result.str();
+  }
+
+  std::vector<Cell> get_adjacents(Pos position){
+    std::vector<Cell> adjacents;
+    
+
+    //direita
+    if(position.y + 1 < BOARD_SIZE){
+      if(!m_closed[position.x][position.y+1]){
+        adjacents.push_back(m_grid[position.x][position.y+1]);
+      }
+    }
+    //baixo
+    if(position.x + 1 < BOARD_SIZE ){
+      if(!m_closed[position.x+1][position.y]){
+        adjacents.push_back(m_grid[position.x+1][position.y]);
+      }
+    }
+    //esquerda
+    if(position.y - 1 < BOARD_SIZE){  
+      if(!m_closed[position.x][position.y-1]){
+        adjacents.push_back(m_grid[position.x][position.y-1]);
+      }
+    }
+    //cima
+    if(position.x - 1 < BOARD_SIZE){
+      if(!m_closed[position.x-1][position.y]){
+        adjacents.push_back(m_grid[position.x-1][position.y]);
+      }
+    }
+    return adjacents;
+  }
+  void search_solution(){
+    std::queue<Cell> path;
+    // direita
+    //baixo
+    //esquerda
+    //cima
+    std::vector<Cell> adjacents = get_adjacents(m_initial); //pegando os adjacentes
+    for(auto i : adjacents){
+      path.push(i);
+      visited.insert(i.pos);
+    }
+    while (!path.empty()){
+      auto current = path.front();
+      path.pop(); 
+      if(current.pos.x == m_target.x && current.pos.y == m_target.y){
+        std::cout << "Encontrou a solução\n";
+        break;
+      }
+      auto internal_adjacents = get_adjacents(current.pos); 
+      for(auto i : internal_adjacents){
+        if(!visited.count(i.pos)){
+          path.push(i);
+          visited.insert(i.pos);
+        }
+      }
+    }
+      
+      
+    
+
+    
   }
 };
 
