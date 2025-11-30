@@ -3,18 +3,136 @@
  *  @author Selan R. dos Santos
  */
 
-#include "simulation.h"
-using namespace sg;
+// #include "simulation.h"
+// using namespace sg;
 
-int main(int argc, char* argv[]) {
-  // SnazeSimulation is a singleton.
-  SnazeSimulation::initialize(argc, argv);
-  // The Game Loop.
-  while (not SnazeSimulation::is_over()) {
-    SnazeSimulation::process_events();
-    SnazeSimulation::update();
-    SnazeSimulation::render();
+#include <array>
+#include <cstddef>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+constexpr std::size_t BOARD_SIZE = 8;
+
+struct Pos {
+  int x;
+  int y;
+
+  Pos(int p_x, int p_y) : x(p_x), y(p_y) {}
+};
+
+struct Cell {
+  Pos pos;
+  bool closed;
+  Pos previous;
+
+  Cell() : pos(0, 0), closed(false), previous(-1, -1) {}
+
+  Cell(Pos p_pos, bool p_closed, Pos p_previous)
+      : pos(p_pos), closed(p_closed), previous(p_previous) {};
+};
+
+using Grid = std::array<std::array<Cell, BOARD_SIZE>, BOARD_SIZE>;
+using GridClosed = std::array<std::array<bool, BOARD_SIZE>, BOARD_SIZE>;
+using Solution = std::vector<Pos>;
+
+class Room {
+  Grid m_grid;
+  GridClosed m_closed;
+  Solution m_solution;
+  Pos m_target;
+  Pos m_initial;
+
+public:
+  Room(Pos p_target, Pos p_initial, Grid p_grid)
+      : m_target(p_target), m_grid(p_grid), m_initial(p_initial) {
+    for (auto i{0}; i < BOARD_SIZE; i++) {
+      for (auto k{0}; k < BOARD_SIZE; k++) {
+        m_closed[i][k] = m_grid[i][k].closed;
+      }
+    }
   }
-  return 0;
+
+  std::string printGrid() {
+    std::ostringstream result;
+    for (auto i{0}; i < BOARD_SIZE; i++) {
+      for (auto k{0}; k < BOARD_SIZE; k++) {
+        auto is_closed = m_closed[i][k];
+        char rp = is_closed ? '#' : '*';
+
+        if (i == m_initial.x && k == m_initial.y)
+          rp = '-';
+
+        if (i == m_target.x && k == m_target.y)
+          rp = '@';
+
+        result << rp;
+      }
+
+      if (i != BOARD_SIZE - 1) {
+        result << "\n";
+      }
+    }
+
+    return result.str();
+  }
+};
+
+Grid makeSnakingWallMap() {
+  Grid grid;
+
+  // Inicializa tudo vazio
+  for (int y = 0; y < BOARD_SIZE; y++) {
+    for (int x = 0; x < BOARD_SIZE; x++) {
+      grid[y][x] = Cell(Pos(x, y), false, Pos(-1, -1));
+    }
+  }
+
+  // ======= padrão da imagem ========
+  // (pode ajustar os "steps" se quiser mais parecido ainda)
+
+  int x = 1;
+
+  // desce até quase a metade
+  for (int y = 0; y <= 4; y++) {
+    grid[y][x].closed = true;
+  }
+
+  // move para a direita
+  x = 2;
+
+  for (int y = 5; y <= 8; y++) {
+    if (y < BOARD_SIZE)
+      grid[y][x].closed = true;
+  }
+
+  // move para a direita
+  x = 3;
+
+  for (int y = 9; y <= 12; y++) {
+    if (y < BOARD_SIZE)
+      grid[y][x].closed = true;
+  }
+
+  // move para a direita
+  x = 4;
+
+  for (int y = 13; y < BOARD_SIZE; y++) {
+    grid[y][x].closed = true;
+  }
+
+  return grid;
 }
 
+int main(int argc, char *argv[]) {
+  Grid simulation_grid = makeSnakingWallMap();
+
+  Pos target = {4, 2};
+  Pos initial = {7, 7};
+  Room room(target, initial, simulation_grid);
+
+  std::cout << room.printGrid();
+
+  return 0;
+}
