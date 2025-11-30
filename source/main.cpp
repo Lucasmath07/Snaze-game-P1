@@ -6,9 +6,7 @@
 // #include "simulation.h"
 // using namespace sg;
 
-#include <algorithm>
 #include <array>
-#include <codecvt>
 #include <cstddef>
 #include <iostream>
 #include <queue>
