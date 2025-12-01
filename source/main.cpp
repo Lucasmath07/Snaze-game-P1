@@ -1,11 +1,3 @@
-/**!
- *  This program implements the Snake simulation.
- *  @author Selan R. dos Santos
- */
-
-// #include "simulation.h"
-// using namespace sg;
-
 #include <array>
 #include <cstddef>
 #include <iostream>
@@ -65,12 +57,18 @@ public:
 
   std::string printSolution() {
     std::ostringstream result;
+    for (auto cs : m_solution) {
+      result << "(" << cs.x << "," << cs.y << ")";
+    }
+
+    result << "\n";
+
     for (auto i{0}; i < BOARD_SIZE; i++) {
       for (auto k{0}; k < BOARD_SIZE; k++) {
         auto is_closed = m_closed[i][k];
         char rp = is_closed ? '#' : '*';
 
-        auto current_pos = Pos(i, k);
+        auto current_pos = Pos(k, i);
 
         for (auto cs : m_solution) {
           if (cs.x == current_pos.x && cs.y == current_pos.y) {
@@ -96,18 +94,16 @@ public:
         auto is_closed = m_closed[i][k];
         char rp = is_closed ? '#' : '*';
 
-        if (i == m_initial.x && k == m_initial.y)
+        if (i == m_initial.y && k == m_initial.x)
           rp = '-';
 
-        if (i == m_target.x && k == m_target.y)
+        if (i == m_target.y && k == m_target.x)
           rp = '@';
 
         result << rp;
       }
 
-      if (i != BOARD_SIZE - 1) {
-        result << "\n";
-      }
+      result << "\n";
     }
 
     return result.str();
@@ -116,30 +112,32 @@ public:
   std::vector<Cell *> get_adjacents(Pos position) {
     std::vector<Cell *> adjacents;
 
+    // cima
+    if (position.x + 1 < BOARD_SIZE) {
+      if (!m_closed[position.y][position.x + 1]) {
+        adjacents.push_back(&m_grid[position.y][position.x + 1]);
+      }
+    }
     // direita
     if (position.y + 1 < BOARD_SIZE) {
-      if (!m_closed[position.x][position.y + 1]) {
-        adjacents.push_back(&m_grid[position.x][position.y + 1]);
+      if (!m_closed[position.y + 1][position.x]) {
+        adjacents.push_back(&m_grid[position.y + 1][position.x]);
       }
     }
     // baixo
-    if (position.x + 1 < BOARD_SIZE) {
-      if (!m_closed[position.x + 1][position.y]) {
-        adjacents.push_back(&m_grid[position.x + 1][position.y]);
+    if (position.y > 0) {
+      if (!m_closed[position.y - 1][position.x]) {
+        adjacents.push_back(&m_grid[position.y - 1][position.x]);
       }
     }
+
     // esquerda
-    if (position.y - 1 < BOARD_SIZE) {
-      if (!m_closed[position.x][position.y - 1]) {
-        adjacents.push_back(&m_grid[position.x][position.y - 1]);
+    if (position.x > 0) {
+      if (!m_closed[position.y][position.x - 1]) {
+        adjacents.push_back(&m_grid[position.y][position.x - 1]);
       }
     }
-    // cima
-    if (position.x - 1 < BOARD_SIZE) {
-      if (!m_closed[position.x - 1][position.y]) {
-        adjacents.push_back(&m_grid[position.x - 1][position.y]);
-      }
-    }
+
     return adjacents;
   }
 
@@ -150,43 +148,28 @@ public:
       m_solution.push_back(current->pos);
       current = current->previous;
     }
-
-    // std::reverse(m_solution.begin(), m_solution.end());
-    std::cout << m_solution.size() << "\n";
   }
 
   void search_solution() {
     std::queue<Cell *> path;
-    // direita
-    // baixo
-    // esquerda
-    // cima
+
+    path.push(&m_grid[m_initial.x][m_initial.y]);
     visited.insert(m_initial);
-    std::vector<Cell *> adjacents =
-        get_adjacents(m_initial); // pegando os adjacentes
-                                  //
-    for (auto i : adjacents) {
-      i->previous = &m_grid[m_initial.x][m_initial.y];
-      path.push(i);
-      visited.insert(i->pos);
-    }
 
     while (!path.empty()) {
       auto current = path.front();
       path.pop();
 
       if (current->pos.x == m_target.x && current->pos.y == m_target.y) {
-        std::cout << "Achou solução!" << "\n";
         build_solution(current);
-        break;
+        return;
       }
 
-      auto internal_adjacents = get_adjacents(current->pos);
-      for (auto i : internal_adjacents) {
-        if (!visited.count(i->pos)) {
-          i->previous = current;
-          path.push(i);
-          visited.insert(i->pos);
+      for (Cell *n : get_adjacents(current->pos)) {
+        if (!visited.count(n->pos)) {
+          visited.insert(n->pos);
+          n->previous = current;
+          path.push(n);
         }
       }
     }
@@ -244,15 +227,15 @@ int main(int argc, char *argv[]) {
 
   Pos target = {4, 2};
   Pos initial = {7, 7};
+  // Pos initial = {7, 7};
   Room room(target, initial, simulation_grid);
 
   std::cout << room.printGrid();
 
-  std::cout
-      << "Tentando encontrar uma solução do labirinto de Lucas Matheus! ...";
+  std::cout << "---------------------\n";
 
   room.search_solution();
-
+  //
   std::cout << room.printSolution();
 
   return 0;
