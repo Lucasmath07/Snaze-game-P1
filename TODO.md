@@ -1,0 +1,10 @@
+- [x] Load levels from file
+- [x] Base BFS algorithm
+- [x] Split logic in diferents files
+- [x] Think how to solve the problem of the tail of the snaze
+- [ ] Base state managament (State machine) (LUCAS)
+- [ ] Output do mapa (LUCAS)
+- [ ] Entrada de argumentos (food, arquivo do mapa, fps) (LUCAS)
+- [ ] Implement logic to considered the tail when finding a solution (JACKSON)
+- [ ] Implement rich domain to base entities like position and refact the current implementation (JACKSON)
+- [ ] Animation (JACKSON)
