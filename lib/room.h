@@ -18,6 +18,7 @@ using GridClosed = std::array<std::array<bool, BOARD_SIZE>, BOARD_SIZE>;
 using Solution = std::vector<Pos>;
 
 class Room {
+  public:
   Grid m_grid;
   GridClosed m_closed;
   Solution m_solution;
@@ -25,17 +26,17 @@ class Room {
   Pos m_initial;
   std::set<Pos> visited;
   int snaze_size = 2;
-
-  /*
-   * conversar sobre:
-   * será necessário definir o tamanho do  grid
-   * vamos manter o tamanho limite 100x100, mas nem todos os grids serão
-   * 100x100, então precisaremos definir os limites
-   * */
   int line_max{};
   int col_max{};
+  unsigned short int lives = 5;
+  unsigned short int lives_lost = 1;
+  int score{};
+  unsigned short int food_qtd = 8;
+  unsigned short int food_eaten = 1;
+  bool lose = false;
 
 public:
+  Room() = default;
   Room(Pos p_target, Pos p_initial, Grid p_grid, int p_line_max, int p_col_max)
       : m_target(p_target), m_grid(p_grid), m_initial(p_initial),
         line_max(p_line_max), col_max(p_col_max) {
@@ -58,13 +59,13 @@ public:
     for (auto y{0}; y < line_max; y++) {
       for (auto x{0}; x < col_max; x++) {
         auto is_closed = m_closed[y][x];
-        char rp = is_closed ? '#' : ' ';
+        std::string rp = is_closed ? "█" : " ";
 
         auto current_pos = Pos(x, y);
 
         for (auto cs : m_solution) {
           if (cs.x == current_pos.x && cs.y == current_pos.y) {
-            rp = '0';
+            rp = "0";
           }
         }
 
@@ -84,13 +85,13 @@ public:
     for (auto i{0}; i < line_max; i++) {
       for (auto k{0}; k < col_max; k++) {
         auto is_closed = m_closed[i][k];
-        char rp = is_closed ? '#' : ' ';
+        std::string rp = is_closed ? "█" : " ";
 
         if (i == m_initial.y && k == m_initial.x)
-          rp = '-';
+          rp = "-";
 
         if (i == m_target.y && k == m_target.x)
-          rp = '@';
+          rp = "@";
 
         result << rp;
       }
@@ -99,6 +100,45 @@ public:
     }
 
     return result.str();
+  }
+
+  void printGame(std::string room) {
+    std::ostringstream result;
+    std::cout << std::string(60, '-');
+    
+    if(lose){
+      if(lives > 0){
+        std::cout << ">>> Press <ENTER> to try again.\n";
+        lives_lost++;
+        lives--;
+        lose = true;
+      } else {
+        std::cout << "Game over!\n";
+        //TODO: organizar leitura do enter na animação
+      }
+
+    }else {
+      std::cout << "\n";
+    }
+    //cabeçalho:
+    std::cout << "Lives: ";
+    for(int i = 0; i<lives;i++){
+      std::cout << "❤ ";
+    }
+    for(int i = 0; i < lives_lost; i++){
+      std::cout << "♡";
+    }
+    std::cout << " | ";
+    std::cout << "Score: " << score << " | ";
+    std::cout << "Food eaten: " << food_eaten << " of " << food_qtd;
+    std::cout << "\n";
+    std::cout << std::string(60, '-');
+    std::cout << "\n\n";
+
+    std::cout << room << "\n";
+
+    std::cout << std::string(60, '-');
+    std::cout << "\n\n"; 
   }
 
   std::vector<Cell *> get_adjacents(Pos position) {

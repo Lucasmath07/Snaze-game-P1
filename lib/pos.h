@@ -5,7 +5,7 @@
 struct Pos {
   int x;
   int y;
-
+  Pos() : x(0), y(0) {}
   Pos(int p_x, int p_y) : x(p_x), y(p_y) {}
 
   std::string str() {

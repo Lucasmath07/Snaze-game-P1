@@ -3,6 +3,7 @@
 #include <string>
 
 #include "../lib/room.h"
+#include "../lib/snaze_simulation.h"
 
 std::vector<Room> load_rooms(const std::string filename) {
   std::vector<Room> rooms;
@@ -28,7 +29,7 @@ std::vector<Room> load_rooms(const std::string filename) {
                           // erro no getline
 
     Grid temp_grid;
-    Pos m_target(5, 3);
+    Pos m_target(7, 1);
     Pos m_initial(0, 0);
     // vai percorrer só o tamanho do grid
     for (int y = 0; y < line_max; y++) {
@@ -46,7 +47,7 @@ std::vector<Room> load_rooms(const std::string filename) {
         Pos current_position(x, y);
         bool is_closed = false;
         // parede
-        if (pos_readed == '#') {
+        if (pos_readed == '#' or pos_readed == '.') {
           is_closed = true;
         }
         // posição inicial
@@ -74,16 +75,17 @@ std::vector<Room> load_rooms(const std::string filename) {
   return rooms;
 }
 
-int main(int argc, char *argv[]) {
 
-  auto rooms = load_rooms("./assets/levels_2.dat");
+int main(int argc, char *argv[]) {
+/*
+  auto rooms = load_rooms("../assets/big_race.dat");
   if (rooms.empty()) {
     std::cout << "ERRO: Nenhum nivel carregado\n";
   }
 
   // std::cout << "Carregou " << rooms.size() << "\n";
 
-  Room current_room = rooms[1];
+  Room current_room = rooms[0];
 
   std::cout << current_room.printGrid();
   // std::cout << "----------------------\n\n";
@@ -91,6 +93,13 @@ int main(int argc, char *argv[]) {
   current_room.search_solution();
 
   std::cout << current_room.printSolution();
+  std::cout << "\n\n";
+  std::cout << std::string(50,'-') << "\n";
 
+  current_room.printGame(current_room.printGrid());
+*/
+  SnazeSimulation game(argc,argv);
+  game.run();
+  
   return 0;
 }
