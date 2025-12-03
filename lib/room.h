@@ -28,11 +28,11 @@ class Room {
   int snaze_size = 2;
   int line_max{};
   int col_max{};
-  unsigned short int lives = 5;
-  unsigned short int lives_lost = 1;
+  unsigned short int lives{};
+  unsigned short int lives_lost{};
   int score{};
-  unsigned short int food_qtd = 8;
-  unsigned short int food_eaten = 1;
+  unsigned short int food_qtd{};
+  unsigned short int food_eaten{};
   bool lose = false;
 
 public:

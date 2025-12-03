@@ -114,7 +114,9 @@ public:
     }
 
     void Initialize(){
-        for (int i = 0; i < argc; i++){
+        int arg_lives{};
+        int arg_food{};
+        for (int i = 1; i < argc; i++){
             if(arguments[i] == "--help"){
                 //TODO:fazer mensagem
             }
@@ -123,26 +125,33 @@ public:
             }
             else if(arguments[i] == "--lives" && i+1 < argc){
                 try{
-                    m_room.lives = std::stoi(arguments[i+1]);
+                    arg_lives = std::stoi(arguments[i+1]);
+                    i++;
                 } 
                 catch (const std::invalid_argument& e) {
                     std::cerr << "Erro: O valor digitado nao e um numero!\n";
                 }
+                
             }
             else if(arguments[i] == "--food" && i+1 < argc){
                 try{
-                    m_room.food_qtd = std::stoi(arguments[i+1]);
+                    arg_food = std::stoi(arguments[i+1]);
+                    i++;
                 } 
                 catch (const std::invalid_argument& e) {
                     std::cerr << "Erro: O valor digitado nao e um numero!\n";
                 }
+                
             } else {
                 path = arguments[i]; //toma como arquivo
             }
         }
         m_rooms = load_rooms(path);
         if (!m_rooms.empty()) {
-            m_room = m_rooms[0]; 
+            m_room = m_rooms[0]; //ver forma de passar por todos os niveis
+            m_room.lives = arg_lives;
+            m_room.food_qtd = arg_food;
+
         } else {
             std::cout << "ERRO: Nenhum nivel foi carregado do arquivo!\n";
             current_state = QUITTING;
