@@ -1,6 +1,10 @@
 #pragma once
 #include "./pos.h"
-
+/**
+ * @brief Define a estrutura de uma célula do grid.
+ *  Cada célula representa uma posição no tabuleiro, e guarda algumas informações
+ *  como: se ela é uma parede e qual foi a célula anterior que levou até ela.
+ */
 struct Cell {
   Pos pos;
   bool closed;
