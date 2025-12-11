@@ -2,6 +2,10 @@
 
 #include <sstream>
 #include <string>
+/**
+ * @brief Representa uma coordenada 2D (x, y) no grid.
+ * * Utilizada para rastrear a posição da cobra, comida e paredes.
+ */
 struct Pos {
   int x;
   int y;

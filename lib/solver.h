@@ -13,6 +13,11 @@ using Grid = std::array<std::array<Cell, BOARD_SIZE>, BOARD_SIZE>;
 using GridClosed = std::array<std::array<bool, BOARD_SIZE>, BOARD_SIZE>;
 using Solution = std::vector<Pos>;
 
+/**
+ * @brief Classe base para algoritmos de busca de caminho.
+ * Define métodos utilitários (como verificar colisão
+ * e recuperar adjacentes) para qualquer solver.
+ */
 class Solver {
 protected:
     Grid& m_grid;
@@ -35,7 +40,13 @@ public:
     virtual ~Solver() = default;
 
     virtual Solution solve() = 0;
-
+    /**
+     * @brief Obtém as células vizinhas válidas e acessíveis.
+     * Verifica os 4 vizinhos (Cima, Baixo, Esquerda, Direita), checando limites do mapa
+     * e se a célula é uma parede.
+     * @param position A posição central.
+     * @return std::vector<Cell*> Lista de ponteiros para as células vizinhas válidas.
+     */
     std::vector<Cell*> get_adjacents(Pos position) {
         std::vector<Cell*> adjacents;
 
@@ -62,7 +73,12 @@ public:
 
         return adjacents;
     }
-
+    /**
+     * @brief Reconstrói o caminho final percorrendo os ponteiros previous de trás para frente.
+     * Vai da célula da comida até a cabeça da cobra e depois inverte o vetor.
+     *  @param final_cell Ponteiro para a célula onde a comida foi encontrada.
+     * @return Solution O caminho ordenado do início ao fim.
+     */
     Solution build_solution(Cell* final_cell) {
         Solution solution;
         Cell* current = final_cell;
@@ -75,7 +91,14 @@ public:
         std::reverse(solution.begin(), solution.end());
         return solution;
     }
-
+    /**
+     * @brief Reconstrói o corpo da cobra considerando o caminho simulado e o corpo antigo.
+     * Esta função é muito importante: ela combina o caminho obtido pelo algoritmo
+     * com o pedaço da cauda antiga que ainda não se moveu. Isso evita que a cobra bata
+     * na própria cauda ou permite que ela ocupe o espaço que a cauda acabou de liberar.
+     *  @param head Ponteiro para a célula atual sendo explorada.
+     * @return std::vector<Pos> Vetor contendo todas as posições ocupadas pela cobra.
+     */
     std::vector<Pos> get_snake_body(Cell* head) {
         std::vector<Pos> body;
         Cell* current = head;

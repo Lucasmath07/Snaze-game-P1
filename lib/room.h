@@ -15,6 +15,11 @@
 #include <vector>
 #include <memory>
 
+/**
+ * @brief Representa um nível (sala) individual do jogo.
+ * * Contém o grid, a posição da cobra, estatísticas (score, vidas)
+ * e o solver (algoritmo) escolhido para este nível.
+ */
 class Room {
   public:
   Grid m_grid;
@@ -188,6 +193,11 @@ public:
     std::cout << "\n\n"; 
   }
 
+/**
+  * @brief Executa o algoritmo de busca configurado (BFS ou DFS).
+  * Se encontrar um caminho, preenche m_solution.
+  * Se falhar, define a flag 'lose' como verdadeira.
+  */
   void search_solution() {
     if (!solver) {
       std::cerr << "Error: No solver configured!\n";

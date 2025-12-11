@@ -15,7 +15,9 @@
 #include "cell.h"
 
 namespace fs = std::filesystem;
-
+/**
+ * @brief Gerencia o loop principal, estados do jogo e entrada do usuário.
+ */
 class SnazeSimulation {
 public:
     enum GameState{
@@ -325,7 +327,9 @@ public:
                 clear_screen();
                 std::cout << "\n";
                 std::cout << std::string(60, '=') << "\n";
-                std::cout << "      CONGRATULATIONS! YOU WON!      \n";
+                std::string color_green = "\033[32m";
+                std::string color_white = "\033[0m";
+                std::cout << color_green + "      CONGRATULATIONS! YOU WON!      " + color_white+ "\n" ;
                 std::cout << std::string(60, '=') << "\n";
                 std::cout << "\n Final Score: " << m_room.score << "\n";
                 std::cout << " Lives Remaining: " << m_room.lives << "\n";
@@ -339,7 +343,9 @@ public:
                 clear_screen();
                 std::cout << "\n";
                 std::cout << std::string(60, '=') << "\n";
-                std::cout << "           GAME OVER!           \n";
+                std::string color_red = "\033[32m";
+                std::string color_white = "\033[0m";
+                std::cout << color_red+"           GAME OVER!           "+color_white+"\n";
                 std::cout << std::string(60, '=') << "\n";
                 std::cout << "\n Final Score: " << m_room.score << "\n";
                 std::cout << " Food Eaten: " << m_room.food_eaten << " of " << m_room.food_qtd << "\n";
