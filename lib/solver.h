@@ -89,6 +89,12 @@ public:
             body.push_back(current->pos);
             current = current->previous;
         }
+        //resolve o problema da cobra passar pelo prorpio corpo
+        if (body.size() < snake_size && !initial_snake_body.empty()) {
+            for (size_t i = 1; i < initial_snake_body.size() && body.size() < snake_size; i++) {
+                body.push_back(initial_snake_body[i]);
+            }
+        }
 
         return body;
     }

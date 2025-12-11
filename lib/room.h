@@ -32,6 +32,7 @@ class Room {
   unsigned short int lives_lost{};
   int score{};
   unsigned short int food_qtd{};
+  unsigned short int food_default{};
   unsigned short int food_eaten{};
   bool lose = false;
   size_t current_step = 0; 
@@ -113,15 +114,17 @@ public:
         std::string rp = is_closed ? "█" : " ";
 
         Pos current_pos(k, i);
-
+        std::string color_body = "\033[32m";
+        std::string color_head = "\033[31m";
+        std::string color_reset = "\033[0m";
         
         bool is_snake = false;
         for (size_t idx = 0; idx < display_body.size(); idx++) {
           if (display_body[idx].x == k && display_body[idx].y == i) {
             if (idx == 0) {
-              rp = "O"; 
+              rp = color_head + "O" + color_reset; 
             } else {
-              rp = "o"; 
+              rp = color_body + "o" + color_reset; 
             }
             is_snake = true;
             break;
@@ -165,8 +168,9 @@ public:
       std::cout << "\n";
     }
     std::cout << "Lives: ";
+    std::string color_heart = "\033[31m";
     for(int i = 0; i<lives;i++){
-      std::cout << "❤ ";
+      std::cout << color_heart + "❤ " + "\033[0m";
     }
     for(int i = 0; i < lives_lost; i++){
       std::cout << "♡";

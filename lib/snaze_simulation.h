@@ -85,7 +85,7 @@ public:
     std::ifstream file(filename);
 
     if (!file.is_open()) {
-        std::cout << "Não consegui abri o arquivo: " << filename << "\n";
+        std::cout << "Erro: couldn't open the file: " << filename << "\n";
         return rooms; // ver com calma se é isso mesmo
     }
 
@@ -180,7 +180,7 @@ public:
                     i++;
                 }
                 catch (const std::invalid_argument& e) {
-                    std::cerr << "Erro: O valor de FPS nao e um numero valido!\n";
+                    std::cerr << "Erro: the FPS value is not valid!\n";
                 }
             }
             else if(arguments[i] == "--lives" && i+1 < argc){
@@ -284,11 +284,21 @@ public:
                         std::string line;
                         std::getline(std::cin, line);
 
-                        // Load next level
+
+                        unsigned short old_lives = m_room.lives;
+                        int old_score = m_room.score;
+                        unsigned short old_food_qtd = m_room.food_qtd;
+
                         m_room = m_rooms[current_level];
-                        m_room.lives = m_rooms[current_level - 1].lives;
-                        m_room.score = m_rooms[current_level - 1].score;
-                        m_room.food_qtd = m_rooms[current_level - 1].food_qtd;
+
+                        m_room.lives = old_lives;
+                        m_room.score = old_score;
+                        m_room.food_qtd = old_food_qtd;
+                        // Load next level
+
+                        
+                        
+                        spawn_new_food();
                         current_state = SOLVING;
                     }
                 } else if (m_room.lose) {
